@@ -1,0 +1,11 @@
+# RocheNet - modules Python (Python 3.11, 3.12 ou 3.13)
+tensorflow
+numpy
+pandas
+scipy
+matplotlib
+opencv-python
+openpyxl
+streamlit
+scikit-learn
+ipykernel

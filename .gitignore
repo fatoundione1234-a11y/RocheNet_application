@@ -1,0 +1,31 @@
+# Environnement Python (recree par 1_INSTALLER.bat)
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Modeles entraines (trop lourds pour GitHub, recrees par 2_ENTRAINER_MODELES.bat)
+*.keras
+*.h5
+*_meta.json
+sorties_carottes/
+sorties_carottes_pxrf/
+sorties_structurales/
+
+# Donnees generees ou propres a chaque installation
+dataset_roches/
+donnees_carottes/
+donnees_nvcl/
+donnees_terrain/
+donnees_structurales/
+donnees_pxrf/
+saisie_terrain/
+resultats/
+sites/
+
+# Systeme
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/

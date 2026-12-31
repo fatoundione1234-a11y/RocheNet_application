@@ -1,0 +1,113 @@
+RocheNet - application complete
+===============================
+Reconnaissance automatique des roches et des lithologies sur photos de caisses de carottes,
+logs predits, RQD, zones d'interet, plan d'echantillonnage, donnees pXRF par caisse,
+orientation structurale (surface et souterrain).
+
+
+INSTALLATION EN 3 DOUBLE-CLICS (Windows)
+----------------------------------------
+Avant tout : Python 3.12 doit etre installe (python.org > Downloads > Windows > Python 3.12,
+"Windows installer (64-bit)", en cochant "Add python.exe to PATH"). Python 3.11 ou 3.13 conviennent aussi.
+
+1. Double-cliquez sur  1_INSTALLER.bat
+   Cree l'environnement .venv et installe les modules. Une seule fois, plusieurs minutes.
+
+2. Double-cliquez sur  2_ENTRAINER_MODELES.bat
+   Cree les caisses de carottes synthetiques et entraine les deux modeles :
+     - rochenet_final.keras                       (echantillons de roche)
+     - sorties_carottes\rochenet_carottes.keras   (caisses de carottes)
+   Choix 2 = rapide (environ 15 minutes, pour verifier) ; choix 1 = complet (plus long, plus precis) ;
+   choix 3 = roches seulement (apres avoir ajoute des types ou des photos de roches).
+   Les types de roches manquants dans dataset_roches sont completes par des images de demonstration.
+   Une connexion internet est necessaire la premiere fois (poids ImageNet).
+   Si vous avez deja vos modeles .keras d'un autre ordinateur, copiez-les aux memes emplacements
+   (avec leurs fichiers *_meta.json) et sautez cette etape.
+
+3. Double-cliquez sur  3_LANCER_ROCHENET.bat
+   Le tableau de bord s'ouvre dans le navigateur (http://localhost:8501).
+   Pour l'arreter, fermez la fenetre noire.
+
+Astuce : si Edge propose de traduire la page, choisissez "Ne jamais traduire" (la traduction
+automatique provoque une erreur "removeChild").
+
+
+LE TABLEAU DE BORD
+------------------
+Type de projet (en haut du menu) : exploration, mine a ciel ouvert ou mine souterraine.
+- Vue d'ensemble                    modeles trouves, resultats cles.
+- Sites et conventions              creer, modifier ou supprimer vos sites (mine, permis) et leurs
+                                    conventions : BOH/TOH, beta, signe de l'inclinaison, declinaison,
+                                    grille de mine. A faire en premier. Le site DEMO est un exemple.
+- Saisie de terrain                 collars, deviation, log, structures, geotechnique, echantillons,
+                                    cartographie ; validation des lithologies predites ; evaluation
+                                    de RocheNet. Les fiches changent selon le type de projet :
+                                    * exploration : permis, prospect, type de forage (DD, RC, aircore,
+                                      RAB), cible testee, profil d'alteration, levés d'exploration
+                                      (affleurements, sols, termitieres, tranchees, orpaillage).
+                                    * ciel ouvert : fosse/prospect, implantation (GPS...), profil
+                                      d'alteration (cuirasse, laterite, saprolite), degre W1-W6,
+                                      levés de bancs ; sondages descendants uniquement.
+                                    * souterrain : niveau, galerie, chambre de forage, paroi du collet,
+                                      sondage descendant/horizontal/remontant, Q de Barton (Jn, Jr, Ja,
+                                      Jw, SRF -> Q et classe calcules), levés de galerie (chainage,
+                                      front, toit, parements).
+- Donnees pXRF                      importer les mesures pXRF (par point, par intervalle ou export
+                                    brut de l'appareil ; ppm, % ou oxydes), profils chimiques,
+                                    groupes geochimiques, anomalies, seuils, et etiquettes pour
+                                    entrainer RocheNet sans log de geologue. Pas encore de pXRF ?
+                                    bouton "Creer le jeu d'exemple".
+- Analyser un echantillon           roche, mineralogie, structures, quartz, sulfures, Grad-CAM.
+                                    Onglet "Jeu de donnees de roches" : 31 types decrits (dont
+                                    granodiorite, dolerite, tuf, grauwacke, schiste graphiteux,
+                                    amphibolite, breche hydrothermale, laterite, saprolite) ; ajouter
+                                    vos photos ou creer un nouveau type avec sa fiche, puis
+                                    2_ENTRAINER_MODELES.bat, choix 3 (roches seulement).
+- Analyser des caisses de carottes  log predit, description, strip log, onglet pXRF (chimie du
+                                    sondage, accord photo / chimie), zones d'interet (photo + anomalies
+                                    pXRF), plan d'echantillonnage, envoi du log predit vers la
+                                    saisie de terrain (pre-logging). Le pXRF du sondage est retrouve
+                                    automatiquement par son nom (HoleID).
+- Resultats enregistres.
+- Structural                        stereogrammes ; onglet "Importer des mesures" pour deposer les
+                                    fichiers alpha/beta et deviation d'un site (CSV ou Excel), ou
+                                    utilisez la Saisie de terrain (feuilles Deviation et Structures).
+
+
+CONTENU
+-------
+dashboard_rochenet.py               tableau de bord
+rochenet_moteur.py                  fonctions des notebooks (prediction, logs, RQD, plan d'echantillonnage)
+modeles_terrain.py                  fiches de saisie, controles, pre-logging, evaluation
+pxrf.py                             lecture, conversion et classement des mesures pXRF
+entrainer_modeles.py                execute les notebooks pour creer les modeles
+generer_caisses_carottes.py         caisses synthetiques (--orientee, --souterrain)
+roches_demo.py                      images de demonstration des 31 types de roches
+fractures_obliques.py, alpha_photo.py, controle_visuel.py, orientation_structurale.py, sites.py
+telecharger_nvcl.py, fusionner_nvcl.py   donnees reelles NVCL (Australie)
+RocheNet_classification_roches.ipynb, RocheNet_Carottes_sondages.ipynb, RocheNet_Structural.ipynb
+documents\                          exemples (photo de caisse, exemple_pxrf.csv, logs),
+                                    modele de fiches de terrain (Excel)
+
+
+A SAVOIR
+--------
+Les modeles crees ici sont entraines sur des donnees SYNTHETIQUES : ils servent a faire
+fonctionner et a tester l'application. Pour reconnaitre les vraies roches de votre site, il faut
+reentrainer avec de vraies photos de caisses et des etiquettes fiables :
+  - avec le pXRF (le modele reste independant du geologue) : page Donnees pXRF > Etiquettes
+    d'entrainement > Enregistrer, puis dans le terminal :
+      python entrainer_modeles.py --seulement carottes --donnees <dossier des caisses> --logs logs_pxrf.csv
+    Le nouveau modele (sorties_carottes_pxrf) apparait dans la liste des modeles.
+  - avec les lithologies validees par le geologue : page Saisie de terrain > Envoyer vers RocheNet,
+    puis  python entrainer_modeles.py --donnees donnees_terrain\<NOM_DU_SITE>
+  Le mieux : les deux. La photo (RocheNet), la chimie (pXRF) et le geologue (saisie de terrain)
+  se controlent mutuellement, ce qui rend les resultats plus credibles.
+
+Le pXRF est fiable pour la chimie (alteration, sulfures, mafique / felsique, silicification,
+anomalies As-Cu-Zn-Pb) mais ne distingue pas deux roches de meme chimie (basalte et gabbro par
+exemple). Les seuils sont indicatifs : calibrez-les pour votre site (page Donnees pXRF > Seuils).
+Les mesures pXRF ne remplacent pas les analyses de laboratoire certifiees.
+
+Donnees reelles NVCL : AuScope National Virtual Core Library, services geologiques
+d'Australie-Meridionale et d'Australie-Occidentale - a citer dans toute presentation.
